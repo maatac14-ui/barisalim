@@ -1,225 +1,268 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Seni Seviyorum</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
 <style>
-body{
-  margin:0;
-  font-family:'Poppins', sans-serif;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  overflow:hidden;
-  background:url("ask.JPG") center/cover no-repeat;
-  position:relative;
-}
+  body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    background:url("ask.JPG") center/cover no-repeat;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    backdrop-filter:blur(8px);
+    background:rgba(0,0,0,0.45);
+    z-index:0;
+  }
 
-body::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  backdrop-filter:blur(8px);
-  background:rgba(0,0,0,0.45);
-}
+  /* Katmanlar */
+  .hearts-layer{ position:fixed; inset:0; pointer-events:none; z-index:1; }
+  canvas#fireworks{ position:fixed; inset:0; pointer-events:none; z-index:2; }
+  .card{
+    position:relative;
+    z-index:3;
+    background:white;
+    padding:48px 40px;
+    border-radius:25px;
+    width:95%;
+    max-width:520px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
 
-.card{
-  position:relative;
-  z-index:3;
-  background:white;
-  padding:50px 40px;
-  border-radius:25px;
-  width:95%;
-  max-width:520px;
-  box-shadow:0 20px 60px rgba(0,0,0,0.3);
-}
+  .hero-img{
+    width:300px;
+    border-radius:20px;
+    margin-bottom:22px;
+    display:block;
+    margin-left:auto;
+    margin-right:auto;
+  }
 
-img{
-  width:300px;
-  border-radius:20px;
-  margin-bottom:25px;
-}
+  h2{
+    font-family:'Playfair Display', serif;
+    font-size:30px;
+    margin:0 0 28px 0;
+  }
 
-h2{
-  font-family:'Playfair Display', serif;
-  font-size:30px;
-  margin-bottom:30px;
-}
+  .buttons{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
 
-.buttons{
-  display:flex;
-  gap:20px;
-  justify-content:center;
-  flex-wrap:wrap;
-}
+  button{
+    padding:15px 32px;
+    font-size:18px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    min-width:150px;
+    transition:0.25s;
+    user-select:none;
+  }
 
-button{
-  padding:15px 32px;
-  font-size:18px;
-  border:none;
-  border-radius:15px;
-  cursor:pointer;
-  min-width:150px;
-  transition:0.3s;
-}
+  #yesBtn{ background:#7b2cbf; color:#fff; }
+  #noBtn{ background:#e5e5e5; color:#444; }
 
-#yes{
-  background:#7b2cbf;
-  color:white;
-}
+  /* Düşen kalp */
+  .heart{
+    position:absolute;
+    animation:fall linear forwards;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.25));
+  }
+  @keyframes fall{
+    0%{ transform:translate3d(var(--x,0px), -12vh, 0) rotate(0deg); opacity:1; }
+    100%{ transform:translate3d(var(--x,0px), 112vh, 0) rotate(360deg); opacity:0; }
+  }
 
-#no{
-  background:#e5e5e5;
-}
+  .blackwhite{ filter:grayscale(100%); }
 
-canvas{
-  position:fixed;
-  top:0;
-  left:0;
-  pointer-events:none;
-  z-index:2;
-}
+  .final-text{
+    font-family:'Playfair Display', serif;
+    font-size:32px;
+    font-weight:600;
+    color:#222;
+    line-height:1.6;
+    margin-top:6px;
+  }
+  .purple-heart{ color:#7b2cbf; }
 
-.hearts{
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:1;
-}
-
-.heart{
-  position:absolute;
-  animation: fall linear forwards;
-}
-
-@keyframes fall{
-  0%{ transform:translateY(-10vh); opacity:1; }
-  100%{ transform:translateY(110vh); opacity:0; }
-}
-
-.blackwhite{
-  filter:grayscale(100%);
-}
-
-.final-text{
-  font-family:'Playfair Display', serif;
-  font-size:32px;
-  font-weight:600;
-  color:#222; /* normal siyah */
-  line-height:1.6;
-}
-
-.purple-heart{
-  color:#7b2cbf;
-}
+  .small-note{
+    font-size:13px;
+    color:#777;
+    margin-top:10px;
+  }
 </style>
 </head>
 
 <body>
 
+<div class="hearts-layer" id="heartsLayer"></div>
 <canvas id="fireworks"></canvas>
-<div id="hearts" class="hearts"></div>
-<audio id="music" src="muzik.mp3" loop></audio>
+
+<audio id="music" src="muzik.mp3" preload="auto" loop></audio>
 
 <div class="card" id="card">
-  <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWh0cmNzbXAwaW04cmF2d3A4Mm84Znh2NmhnZDBxaXNmZXFpM2FyYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tWjjtgqgyfiwjhrlo9/giphy.gif">
+  <img class="hero-img"
+       src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWh0cmNzbXAwaW04cmF2d3A4Mm84Znh2NmhnZDBxaXNmZXFpM2FyYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tWjjtgqgyfiwjhrlo9/giphy.gif"
+       alt="gif">
+
   <h2>Barışalım mı? 🫠</h2>
+
   <div class="buttons">
-    <button id="yes">Evet</button>
-    <button id="no">Hayır</button>
+    <button id="yesBtn">Evet</button>
+    <button id="noBtn">Hayır</button>
   </div>
+
+  <div class="small-note">(Evet’e basınca müzik + foto + konfeti + havai fişek)</div>
 </div>
 
 <script>
-/* Kalp Yağmuru */
-const hearts=document.getElementById("hearts");
-const heartColors=["#ffffff","#ff0033","#9b30ff"];
-let heartInterval;
+/* ✅ KALPLER (yoğun, beyaz-mor-kırmızı) */
+const heartsLayer = document.getElementById("heartsLayer");
+const heartColors = ["#ffffff", "#ff0033", "#9b30ff"];
+let heartTimer = null;
 
-function createHeart(){
-  const h=document.createElement("div");
-  h.className="heart";
-  h.textContent="❤";
-  h.style.left=Math.random()*100+"vw";
-  h.style.color=heartColors[Math.floor(Math.random()*heartColors.length)];
-  h.style.fontSize=(Math.random()*25+20)+"px";
-  const duration=Math.random()*2+3;
-  h.style.animationDuration=duration+"s";
-  hearts.appendChild(h);
-  setTimeout(()=>h.remove(),duration*1000);
+function spawnHeart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤";
+  h.style.left = Math.random()*100 + "vw";
+  h.style.color = heartColors[Math.floor(Math.random()*heartColors.length)];
+  h.style.fontSize = (Math.random()*18 + 18).toFixed(0) + "px";
+  h.style.setProperty("--x", (Math.random()*120 - 60).toFixed(0) + "px");
+
+  const duration = (Math.random()*2.2 + 2.8); // 2.8 - 5.0s
+  h.style.animationDuration = duration.toFixed(2) + "s";
+  h.style.opacity = (Math.random()*0.35 + 0.65).toFixed(2);
+
+  heartsLayer.appendChild(h);
+  setTimeout(()=>h.remove(), duration*1000);
 }
 
-heartInterval=setInterval(createHeart,60);
-
-/* Butonlar */
-const yes=document.getElementById("yes");
-const no=document.getElementById("no");
-const card=document.getElementById("card");
-const music=document.getElementById("music");
-
-let scaleYes=1;
-let opacityNo=1;
-
-no.onclick=function(){
-  no.style.position="fixed";
-  no.style.left=Math.random()*(window.innerWidth-160)+"px";
-  no.style.top=Math.random()*(window.innerHeight-60)+"px";
-  opacityNo=Math.max(opacityNo-0.15,0.2);
-  no.style.opacity=opacityNo;
-  scaleYes+=0.15;
-  yes.style.transform=`scale(${scaleYes})`;
+function startHearts(){
+  if(heartTimer) return;
+  heartTimer = setInterval(()=>{
+    spawnHeart();
+    if(Math.random() < 0.45) spawnHeart(); // ekstra yoğunluk
+  }, 60);
 }
+function stopHearts(){
+  clearInterval(heartTimer);
+  heartTimer = null;
+  heartsLayer.innerHTML = "";
+}
+startHearts();
 
-yes.onclick=function(){
-  clearInterval(heartInterval);
-  hearts.innerHTML="";
+/* ✅ BUTONLAR */
+const yesBtn = document.getElementById("yesBtn");
+const noBtn  = document.getElementById("noBtn");
+const card   = document.getElementById("card");
+const music  = document.getElementById("music");
+
+let yesScale = 1;
+let noOpacity = 1;
+let noScale = 1;
+
+noBtn.addEventListener("click", ()=>{
+  // tıklayınca kaçsın
+  noBtn.style.position = "fixed";
+  noBtn.style.left = Math.random()*(window.innerWidth-160) + "px";
+  noBtn.style.top  = Math.random()*(window.innerHeight-60) + "px";
+
+  // soluklaşsın + küçülsün
+  noOpacity = Math.max(noOpacity - 0.15, 0.2);
+  noBtn.style.opacity = noOpacity;
+
+  noScale = Math.max(noScale - 0.10, 0.5);
+  noBtn.style.transform = `scale(${noScale})`;
+
+  // evet büyüsün
+  yesScale += 0.15;
+  yesBtn.style.transform = `scale(${yesScale})`;
+});
+
+yesBtn.addEventListener("click", ()=>{
+  // kalpler dursun
+  stopHearts();
+
+  // müzik (tarayıcılar sadece tıklamada başlatır)
   music.play().catch(()=>{});
 
-  card.innerHTML=`
-  <img src="ask1.JPG" class="blackwhite">
-  <div class="final-text">
-    Seni seviyorum Eda Nur Canik <span class="purple-heart">❤</span><br><br>
-    Beni ara.
-  </div>
+  // içerik değişsin (dosya adı: ask1.jpg!)
+  card.innerHTML = `
+    <img class="hero-img blackwhite" src="ask1.jpg" alt="foto">
+    <div class="final-text">
+      Seni seviyorum Eda Nur Canik <span class="purple-heart">❤</span><br><br>
+      Beni ara.
+    </div>
   `;
 
-  explodeFireworks();
-  confetti({ particleCount: 180, spread: 80, origin: { y: 0.6 } });
+  // konfeti
+  if (typeof confetti === "function") {
+    confetti({ particleCount: 180, spread: 80, origin: { y: 0.6 } });
+    setTimeout(()=>confetti({ particleCount: 140, spread: 110, origin: { y: 0.55 } }), 220);
+    setTimeout(()=>confetti({ particleCount: 110, spread: 130, origin: { y: 0.65 } }), 450);
+  }
+
+  // havai fişek
+  startFireworks();
+});
+
+/* ✅ HAVAİ FİŞEK (mor/pembe/kırmızı palet) */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
 }
+resize();
+window.addEventListener("resize", resize);
 
-/* Havai Fişek */
-const canvas=document.getElementById("fireworks");
-const ctx=canvas.getContext("2d");
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
+let particles = [];
+let fwTimer = null;
 
-let particles=[];
-const fireworkColors=[
+const fireworkColors = [
   "rgba(155,48,255,",
   "rgba(255,0,128,",
-  "rgba(255,0,51,"
+  "rgba(255,0,51,",
+  "rgba(255,105,180,",
+  "rgba(186,85,211,"
 ];
 
-function explodeFireworks(){
-  setInterval(()=>{
-    for(let i=0;i<700;i++){
-      particles.push({
-        x:Math.random()*canvas.width,
-        y:Math.random()*canvas.height,
-        dx:(Math.random()-0.5)*20,
-        dy:(Math.random()-0.5)*20,
-        alpha:1,
-        r:Math.random()*4+2
-      });
-    }
-  },130);
+function burst(){
+  for(let i=0;i<750;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      dx: (Math.random()-0.5)*20,
+      dy: (Math.random()-0.5)*20,
+      a: 1,
+      r: Math.random()*4 + 2
+    });
+  }
+}
+
+function startFireworks(){
+  if (fwTimer) return;
+  fwTimer = setInterval(burst, 120);
 }
 
 function animate(){
@@ -227,18 +270,18 @@ function animate(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
 
   for(let i=particles.length-1;i>=0;i--){
-    const p=particles[i];
-    p.x+=p.dx;
-    p.y+=p.dy;
-    p.alpha-=0.02;
+    const p = particles[i];
+    p.x += p.dx;
+    p.y += p.dy;
+    p.a -= 0.02;
 
     ctx.beginPath();
-    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    const base=fireworkColors[Math.floor(Math.random()*fireworkColors.length)];
-    ctx.fillStyle=base+p.alpha+")";
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    const base = fireworkColors[(Math.random()*fireworkColors.length)|0];
+    ctx.fillStyle = base + p.a + ")";
     ctx.fill();
 
-    if(p.alpha<=0) particles.splice(i,1);
+    if(p.a <= 0) particles.splice(i,1);
   }
 }
 animate();
