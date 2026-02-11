@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seni Seviyorum</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins', sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+  background:url("ask.JPG") center/cover no-repeat;
+  position:relative;
+}
+
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  backdrop-filter:blur(8px);
+  background:rgba(0,0,0,0.45);
+}
+
+.card{
+  position:relative;
+  z-index:3;
+  background:white;
+  padding:50px 40px;
+  border-radius:25px;
+  width:95%;
+  max-width:520px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+
+img{
+  width:300px;
+  border-radius:20px;
+  margin-bottom:25px;
+}
+
+h2{
+  font-family:'Playfair Display', serif;
+  font-size:30px;
+  margin-bottom:30px;
+}
+
+.buttons{
+  display:flex;
+  gap:20px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+button{
+  padding:15px 32px;
+  font-size:18px;
+  border:none;
+  border-radius:15px;
+  cursor:pointer;
+  min-width:150px;
+  transition:0.3s;
+}
+
+#yes{
+  background:#7b2cbf;
+  color:white;
+}
+
+#no{
+  background:#e5e5e5;
+}
+
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+  z-index:2;
+}
+
+.hearts{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+.heart{
+  position:absolute;
+  animation: fall linear forwards;
+}
+
+@keyframes fall{
+  0%{ transform:translateY(-10vh); opacity:1; }
+  100%{ transform:translateY(110vh); opacity:0; }
+}
+
+.blackwhite{
+  filter:grayscale(100%);
+}
+
+.final-text{
+  font-family:'Playfair Display', serif;
+  font-size:32px;
+  font-weight:600;
+  color:#222; /* normal siyah */
+  line-height:1.6;
+}
+
+.purple-heart{
+  color:#7b2cbf;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+<div id="hearts" class="hearts"></div>
+<audio id="music" src="muzik.mp3" loop></audio>
+
+<div class="card" id="card">
+  <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWh0cmNzbXAwaW04cmF2d3A4Mm84Znh2NmhnZDBxaXNmZXFpM2FyYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tWjjtgqgyfiwjhrlo9/giphy.gif">
+  <h2>Barışalım mı? 🫠</h2>
+  <div class="buttons">
+    <button id="yes">Evet</button>
+    <button id="no">Hayır</button>
+  </div>
+</div>
+
+<script>
+/* Kalp Yağmuru */
+const hearts=document.getElementById("hearts");
+const heartColors=["#ffffff","#ff0033","#9b30ff"];
+let heartInterval;
+
+function createHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.textContent="❤";
+  h.style.left=Math.random()*100+"vw";
+  h.style.color=heartColors[Math.floor(Math.random()*heartColors.length)];
+  h.style.fontSize=(Math.random()*25+20)+"px";
+  const duration=Math.random()*2+3;
+  h.style.animationDuration=duration+"s";
+  hearts.appendChild(h);
+  setTimeout(()=>h.remove(),duration*1000);
+}
+
+heartInterval=setInterval(createHeart,60);
+
+/* Butonlar */
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const card=document.getElementById("card");
+const music=document.getElementById("music");
+
+let scaleYes=1;
+let opacityNo=1;
+
+no.onclick=function(){
+  no.style.position="fixed";
+  no.style.left=Math.random()*(window.innerWidth-160)+"px";
+  no.style.top=Math.random()*(window.innerHeight-60)+"px";
+  opacityNo=Math.max(opacityNo-0.15,0.2);
+  no.style.opacity=opacityNo;
+  scaleYes+=0.15;
+  yes.style.transform=`scale(${scaleYes})`;
+}
+
+yes.onclick=function(){
+  clearInterval(heartInterval);
+  hearts.innerHTML="";
+  music.play().catch(()=>{});
+
+  card.innerHTML=`
+  <img src="ask1.JPG" class="blackwhite">
+  <div class="final-text">
+    Seni seviyorum Eda Nur Canik <span class="purple-heart">❤</span><br><br>
+    Beni ara.
+  </div>
+  `;
+
+  explodeFireworks();
+  confetti({ particleCount: 180, spread: 80, origin: { y: 0.6 } });
+}
+
+/* Havai Fişek */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+const fireworkColors=[
+  "rgba(155,48,255,",
+  "rgba(255,0,128,",
+  "rgba(255,0,51,"
+];
+
+function explodeFireworks(){
+  setInterval(()=>{
+    for(let i=0;i<700;i++){
+      particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        dx:(Math.random()-0.5)*20,
+        dy:(Math.random()-0.5)*20,
+        alpha:1,
+        r:Math.random()*4+2
+      });
+    }
+  },130);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.dx;
+    p.y+=p.dy;
+    p.alpha-=0.02;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    const base=fireworkColors[Math.floor(Math.random()*fireworkColors.length)];
+    ctx.fillStyle=base+p.alpha+")";
+    ctx.fill();
+
+    if(p.alpha<=0) particles.splice(i,1);
+  }
+}
+animate();
+</script>
+
+</body>
+</html>
